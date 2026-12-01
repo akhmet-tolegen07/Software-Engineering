@@ -22,7 +22,7 @@ function overlaps(a: Interval, b: Interval): boolean {
 export function canBook(
   room: Room,
   candidate: Interval,
-  currentMinutes: number
+  currentMinutes: number,
 ): AvailabilityResult {
   const reasons: string[] = [];
 
@@ -35,7 +35,7 @@ export function canBook(
   }
   if (candidate.start <= currentMinutes) {
     reasons.push(
-      `Start time must be later than the current time (${minutesToLabel(currentMinutes)}).`
+      `Start time must be later than the current time (${minutesToLabel(currentMinutes)}).`,
     );
   }
 
@@ -43,7 +43,7 @@ export function canBook(
   const duration = candidate.end - candidate.start;
   if (duration > MAX_BOOKING_MINUTES) {
     reasons.push(
-      `Bookings cannot be longer than 120 minutes (requested ${duration} min).`
+      `Duration must be between 1 and 120 minutes (${duration} minutes exceeds the 120-minute limit)`,
     );
   }
 
@@ -56,7 +56,7 @@ export function canBook(
   for (const b of room.bookings) {
     if (overlaps(candidate, b)) {
       reasons.push(
-        `Overlaps existing booking ${minutesToLabel(b.start)}–${minutesToLabel(b.end)} (${b.label}).`
+        `Overlaps existing booking ${minutesToLabel(b.start)}–${minutesToLabel(b.end)} (${b.label}).`,
       );
     }
   }
