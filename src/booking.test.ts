@@ -28,7 +28,7 @@ describe("AC validation (canBook)", () => {
     const res = canBook(ROOM_A, { start: 660, end: 660 }, CURRENT);
     expect(res.status).toBe("unavailable");
     expect(res.status === "unavailable" && res.reasons.join(" ")).toMatch(
-      /Start time must be earlier than end time/
+      /Start time must be earlier than end time/,
     );
   });
 
@@ -36,7 +36,7 @@ describe("AC validation (canBook)", () => {
     const res = canBook(ROOM_A, { start: CURRENT, end: CURRENT + 60 }, CURRENT);
     expect(res.status).toBe("unavailable");
     expect(res.status === "unavailable" && res.reasons.join(" ")).toMatch(
-      /Start time must be later than the current time/
+      /Start time must be later than the current time/,
     );
   });
 
@@ -50,7 +50,7 @@ describe("AC validation (canBook)", () => {
     const res = canBook(ROOM_A, { start: 630, end: 751 }, CURRENT); // 121 min
     expect(res.status).toBe("unavailable");
     expect(res.status === "unavailable" && res.reasons.join(" ")).toMatch(
-      /cannot be longer than 120 minutes/
+      /Duration must be between 1 and 120 minutes/i,
     );
   });
 
@@ -65,7 +65,7 @@ describe("AC validation (canBook)", () => {
     const res = canBook(ROOM_A, { start: 570, end: 630 }, CURRENT);
     expect(res.status).toBe("unavailable");
     expect(res.status === "unavailable" && res.reasons.join(" ")).toMatch(
-      /Overlaps existing booking/
+      /Overlaps existing booking/,
     );
   });
 
@@ -73,7 +73,7 @@ describe("AC validation (canBook)", () => {
     const res = canBook(ROOM_C, { start: 700, end: 760 }, CURRENT); // otherwise free slot
     expect(res.status).toBe("unavailable");
     expect(res.status === "unavailable" && res.reasons.join(" ")).toMatch(
-      /blocked/
+      /blocked/,
     );
   });
 
@@ -124,7 +124,10 @@ describe("F1–F5 (filterRooms)", () => {
   });
 
   it("F2: equipment single-select — includes every room with that item", () => {
-    const filters: RoomFilters = { ...EMPTY_FILTERS, equipment: ["Whiteboard"] };
+    const filters: RoomFilters = {
+      ...EMPTY_FILTERS,
+      equipment: ["Whiteboard"],
+    };
     const result = filterRooms(SAMPLE_ROOMS, filters);
     const ids = result.map((r) => r.id);
     // Rooms A, C (blocked, kept by F3), and D all have Whiteboard.
@@ -146,7 +149,9 @@ describe("F1–F5 (filterRooms)", () => {
     expect(ids).toContain(ROOM_C.id);
     // And a filter that Room C does NOT satisfy still drops it.
     const dropFilters: RoomFilters = { ...EMPTY_FILTERS, minCapacity: 100 };
-    expect(filterRooms(SAMPLE_ROOMS, dropFilters).map((r) => r.id)).not.toContain(ROOM_C.id);
+    expect(
+      filterRooms(SAMPLE_ROOMS, dropFilters).map((r) => r.id),
+    ).not.toContain(ROOM_C.id);
   });
 
   it("F3: a blocked room is never marked available (canBook still blocks it)", () => {
@@ -282,7 +287,9 @@ describe("LLM explainer (explainAvailability)", () => {
     expect(res.explanation.length).toBeLessThanOrEqual(MAX_INPUT_LENGTH);
     // Safe string: no control characters other than nothing (they are stripped).
     // eslint-disable-next-line no-control-regex
-    expect(res.explanation).not.toMatch(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/);
+    expect(res.explanation).not.toMatch(
+      /[\u0000-\u0008\u000B\u000C\u000E-\u001F]/,
+    );
   });
 
   it("is purely informational: it never mutates room data or changes the checker's decision", async () => {
